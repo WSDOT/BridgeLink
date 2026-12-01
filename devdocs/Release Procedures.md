@@ -56,7 +56,9 @@ This macro causes certain debugging features to be compiled into Beta releases. 
 
 ***Compile***
 
-Once the version numbers are updated, do a complete build of the WBFL and BridgeLinkComplete solutions (Release, x64).
+Once the version numbers are updated, rebuild the WBFL solution and then the BridgeLinkComplete solution (Release, x64). Use Build > Rebuild Solution, not Build Solution, and make sure that both finish without failed projects.
+
+Build Solution only compiles the source files that Visual Studio finds to be out of date, and it can miss some. Before the 10.0.0 release, it didn't compile `BridgeAgent.cpp` after a member was added to a class in `BridgeAgentImp.h`, because the header was missing from the dependencies that Visual Studio had recorded for that file. `PGSuperBridgeAgent.dll` then had code for two different layouts of the class, and BridgeLink crashed when a PGSuper project was created. The version number checks can't find this problem.
 
 **Preparing the installer build environment**
 
