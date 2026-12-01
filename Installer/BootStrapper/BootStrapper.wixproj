@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProductVersion>3.7</ProductVersion>
+    <ProjectGuid>{08040ec5-f483-4138-8b09-0589d43aec67}</ProjectGuid>
+    <SchemaVersion>2.0</SchemaVersion>
+    <OutputType>Bundle</OutputType>
+    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' AND '$(MSBuildExtensionsPath32)' != '' ">$(MSBuildExtensionsPath32)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' ">$(MSBuildExtensionsPath)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+    <IncludeSearchPaths>..\Include\</IncludeSearchPaths>
+    <Name>BootStrapper</Name>
+  </PropertyGroup>
+  <Import Project="$(ARPDIR)\BridgeLink\Installer\Version.props" />
+  <!-- The installer has the same name as the package it contains (see BridgeLinkInstaller.wixproj).
+       vc_redist.x64.exe is the same for all configurations; BuildRelease.bat puts it in bin\x64\Release. -->
+  <PropertyGroup>
+    <OutputName>BridgeLink_$(ArpPackageVersion)_$(Platform)_$(Configuration)</OutputName>
+    <BridgeLinkPackage>$(MSBuildProjectDirectory)\..\bin\$(Platform)\$(Configuration)\$(OutputName).msi</BridgeLinkPackage>
+    <VCRedist>$(MSBuildProjectDirectory)\bin\x64\Release\vc_redist.x64.exe</VCRedist>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+    <SuppressPdbOutput>True</SuppressPdbOutput>
+    <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Platform)\$(Configuration)\</IntermediateOutputPath>
+    <DefineConstants></DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'TxDOT|x64' ">
+    <SuppressPdbOutput>True</SuppressPdbOutput>
+    <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Platform)\$(Configuration)\</IntermediateOutputPath>
+    <DefineConstants>_TXDOT;</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);$(ArpVersionDefines);BridgeLinkPackage=$(BridgeLinkPackage);VCRedist=$(VCRedist)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Bundle.wxs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The 32x32 image of res\BridgeLink.ico at twice its size (the user interface's logo is 64x64), on a white background -->
+    <Content Include="BootstrapperLogo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <WixExtension Include="WixBalExtension">
+      <HintPath>$(WixExtDir)\WixBalExtension.dll</HintPath>
+      <Name>WixBalExtension</Name>
+    </WixExtension>
+  </ItemGroup>
+  <Import Project="$(WixTargetsPath)" />
+  <!-- Stops the build when vc_redist.x64.exe, which BuildRelease.bat gets, isn't the correct one, or there is no package -->
+  <Target Name="CheckVCRedist" BeforeTargets="PreBuildEvent;Compile" DependsOnTargets="CheckArpVersion">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(ARPDIR)\BridgeLink\GetVCRedist.ps1&quot; -Path &quot;\ARP_RELEASE\*\$(ArpVersion)\bin&quot; -Destination &quot;$(VCRedist)&quot; -VerifyOnly" />
+  </Target>
+  <Target Name="CheckBundleFiles" BeforeTargets="PreBuildEvent;Compile">
+    <Error Condition="!Exists('$(BridgeLinkPackage)')" Text="$(BridgeLinkPackage) not found: build BridgeLinkInstaller first" />
+  </Target>
+</Project>

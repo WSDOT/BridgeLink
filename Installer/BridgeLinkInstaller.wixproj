@@ -50,7 +50,6 @@
     <Compile Include="InstallationConditions.wxs" />
     <Compile Include="KDOTExtensions.wxs" />
     <Compile Include="LibraryEditor.wxs" />
-    <Compile Include="MergeModules.wxs" />
     <Compile Include="BridgeLink.wxs" />
     <Compile Include="PGSuper.wxs" />
     <Compile Include="PGSuperBeams.wxs" />

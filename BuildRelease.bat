@@ -31,6 +31,9 @@ mkdir Barlist\%VERSION%\bin
 
 xcopy /E /I /Y %ARPDIR%\Barlist\bin\* Barlist\%VERSION%\bin
 
+REM - The standalone Barlist program isn't installed. Remove copies that were staged before (xcopy doesn't delete files)
+for %%f in (Barlist.exe BarlistDriver.exe) do if exist Barlist\%VERSION%\bin\x64\%%f del /F /Q Barlist\%VERSION%\bin\x64\%%f
+
 
 
 mkdir BEToolbox\%VERSION%\bin
@@ -71,4 +74,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File %ARPDIR%\BridgeLink\CheckVer
 
 
 
+REM - Step 5. Get the VC++ run time, which the bootstrapper installs: downloads the latest version from Microsoft (or uses
+REM -         Visual Studio's copy) and checks that it is signed by Microsoft and is new enough for the toolset BridgeLink is
+REM -         built with and for the binaries in the release file tree
+
 cd %ARPDIR%\BridgeLink
+
+powershell -NoProfile -ExecutionPolicy Bypass -File %ARPDIR%\BridgeLink\GetVCRedist.ps1 -Path "\ARP_RELEASE\*\%VERSION%\bin" -Destination %ARPDIR%\BridgeLink\Installer\BootStrapper\bin\x64\Release\vc_redist.x64.exe
+if errorlevel 1 (
+   echo *** The VC++ run time could not be updated; see the error above. Don't build the installer. ***
+   exit /B 1
+)

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+
+   <!-- Include project wide variables -->
+   <?include Variables.wxi?>
+
+   <Bundle
+      Name="$(var.ProductName) ($(var.Platform))"
+      Version="$(var.ArpVersion)"
+      Manufacturer="$(var.Manufacturer)"
+      UpgradeCode="{62E49DC7-6E0F-4461-B9A8-449FDF009825}"
+      IconSourceFile="$(var.BridgeLinkSourceRoot)App\BridgeLink.ico"
+      >
+      <!-- No license here: the BridgeLink package shows it (see DisplayInternalUI below) -->
+      <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.HyperlinkLicense">
+         <bal:WixStandardBootstrapperApplication
+            SuppressOptionsUI="yes"
+            LicenseUrl=""
+            LogoFile="BootstrapperLogo.png"
+            />
+      </BootstrapperApplicationRef>
+      <Chain DisableRollback="no">
+         <!-- The VC++ run time of the toolset BridgeLink is built with, or newer. BuildRelease.bat downloads it and the build
+              checks it (GetVCRedist.ps1, which gets the toolset from BridgeLink.vcxproj).
+              1638: a newer version is already installed; 3010: installed, a restart is needed.
+              Shared by other programs, so it stays when BridgeLink is removed. -->
+         <ExePackage
+            Id="VCRedist"
+            SourceFile="$(var.VCRedist)"
+            Compressed="yes"
+            PerMachine="yes"
+            Permanent="yes"
+            InstallCommand="/install /quiet /norestart"
+            >
+            <ExitCode Value="1638" Behavior="success" />
+            <ExitCode Value="3010" Behavior="scheduleReboot" />
+         </ExePackage>
+         <!-- The package's own user interface is where optional features (e.g. the Experimental Features) are selected -->
+         <MsiPackage
+            Id="BridgeLink"
+            SourceFile="$(var.BridgeLinkPackage)"
+            Compressed="yes"
+            DisplayInternalUI="yes"
+            />
+      </Chain>
+   </Bundle>
+</Wix>

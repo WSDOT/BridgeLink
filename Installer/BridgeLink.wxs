@@ -76,7 +76,7 @@
          <ComponentRef Id="Xalan"/>
          <ComponentRef Id="XalanMessages"/>
          <ComponentRef Id="Xerces"/>
-         <FeatureRef Id="Redistributables" />
+         <!-- The VC++ run time is installed by the bootstrapper (vc_redist.x64.exe), not merge modules -->
 
          <!-- This are the BridgeLink Plugin Applications in this installer package -->
          <FeatureRef Id="PGSuper" /> <!-- PGSuper and PGSplice -->
