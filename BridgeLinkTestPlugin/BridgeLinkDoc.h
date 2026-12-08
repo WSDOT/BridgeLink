@@ -52,8 +52,8 @@ public:
 	virtual BOOL OnNewDocument() override;
 	//}}AFX_VIRTUAL
 
-   virtual HRESULT WriteTheDocument(IStructuredSave* pStrSave) override;
-   virtual HRESULT LoadTheDocument(IStructuredLoad* pStrLoad) override;
+   virtual bool WriteTheDocument(WBFL::System::IStructuredSave* pStrSave) override;
+   virtual WBFL::EAF::Broker::LoadResult LoadTheDocument(WBFL::System::IStructuredLoad* pStrLoad) override;
    virtual CString GetToolbarSectionName() override;
    virtual BOOL GetStatusBarMessageString(UINT nID,CString& rMessage) const override;
    virtual BOOL GetToolTipMessageString(UINT nID, CString& rMessage) const override;

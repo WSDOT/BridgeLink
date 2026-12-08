@@ -66,14 +66,14 @@ BOOL CBridgeLinkDoc::OnNewDocument()
 	return TRUE;
 }
 
-HRESULT CBridgeLinkDoc::WriteTheDocument(IStructuredSave* pStrSave)
+bool CBridgeLinkDoc::WriteTheDocument(WBFL::System::IStructuredSave* pStrSave)
 {
-   return S_OK;
+   return true;
 }
 
-HRESULT CBridgeLinkDoc::LoadTheDocument(IStructuredLoad* pStrLoad)
+WBFL::EAF::Broker::LoadResult CBridgeLinkDoc::LoadTheDocument(WBFL::System::IStructuredLoad* pStrLoad)
 {
-   return S_OK;
+   return WBFL::EAF::Broker::LoadResult::Success;
 }
 
 CString CBridgeLinkDoc::GetToolbarSectionName()
