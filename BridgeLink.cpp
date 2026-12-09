@@ -87,7 +87,7 @@ void CBridgeLinkApp::GetUserInfo(CString* pstrEngineer,CString* pstrCompany)
 
 void CBridgeLinkApp::GetBrowserType(CString* pstrBrowser)
 {
-    CString strDefaultBrowser = GetLocalMachineString(_T("Settings"), _T("ReportBrowser"), _T("IE"));
+    CString strDefaultBrowser = GetLocalMachineString(_T("Settings"), _T("ReportBrowser"), _T("Edge"));
     *pstrBrowser = GetProfileString(_T("Settings"), _T("ReportBrowser"), strDefaultBrowser);
 }
 
