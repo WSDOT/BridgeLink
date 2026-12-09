@@ -72,14 +72,14 @@ When a release adds a run-time file (a DLL, a manifest, a data file), add it to 
 
 **Building the installer**
 
-After the installer build environment is prepared, the BridgeLinkInstaller solution is used to build the installers. For each of WSDOT and TxDOT, it builds the BridgeLink package (MSI) and then the installer (EXE, the BootStrapper project), which contains the package and the Visual C++ run time. The TxDOT package differs from the WSDOT package in that it has defaults set for the TxDOT engineering environment.
+After the installer build environment is prepared, the BridgeLinkInstaller solution is used to build the installers. For each of WSDOT and TxDOT, it builds the BridgeLink package (MSI) and then the installer (EXE, the BootStrapper project), which contains the package, the Visual C++ run time and the WebView2 run time bootstrapper. The TxDOT package differs from the WSDOT package in that it has defaults set for the TxDOT engineering environment.
 
 In Visual Studio, select Build > Batch Build, select the Release and TxDOT x64 Solution Configurations and build. The resulting installers (EXE) are located in:
 
 * WSDOT - `\ARP\BridgeLink\Installer\BootStrapper\bin\x64\Release`
 * TxDOT - `\ARP\BridgeLink\Installer\BootStrapper\bin\x64\TxDOT`
 
-The MSI packages they contain are in `\ARP\BridgeLink\Installer\bin\x64\Release` and `\ARP\BridgeLink\Installer\bin\x64\TxDOT`. Release the EXE, not the MSI: the MSI doesn't install the Visual C++ run time.
+The MSI packages they contain are in `\ARP\BridgeLink\Installer\bin\x64\Release` and `\ARP\BridgeLink\Installer\bin\x64\TxDOT`. Release the EXE, not the MSI: the MSI doesn't install the Visual C++ or WebView2 run times.
 
 The build output lists, as warnings, the binaries in the package that don't have the version in `WBFLVersion.h` (see Version Numbers).
 
@@ -87,7 +87,9 @@ The Visual C++ run time is installed by the installer (`Installer\BootStrapper\B
 
 The script gets the platform toolset from `BridgeLink.vcxproj` (Release, x64), so it needs no changes when the toolset changes. The toolset must be installed on the computer. It also checks the linker versions of the binaries in the release file tree. The script and `Bundle.wxs` are for the version 14 run time (the v140 to v145 toolsets); the script stops when the toolset has another major version, and both must then be updated. The BridgeLink Professional installer uses the same script.
 
-To install without user interaction, run the installer with `/quiet /norestart`. If the MSI is deployed on its own, `vc_redist.x64.exe` must be installed first.
+The WebView2 run time, which the report browser uses, is installed by the installer too, when the computer doesn't have it (Windows 11 and most Windows 10 computers have it). The installer contains Microsoft's small WebView2 bootstrapper, `MicrosoftEdgeWebView2Setup.exe`, which downloads and installs the run time, so the computer needs an internet connection when BridgeLink is installed. When the run time can't be installed, BridgeLink is installed anyway: reports can be shown with the IE browser (a BridgeLink option) until the run time is installed. `BuildRelease.bat` gets the bootstrapper with `GetWebView2.ps1`, which downloads it from Microsoft (or keeps the copy from an earlier release when the download fails), checks its signature, and copies it to `Installer\BootStrapper\bin\x64\Release`. The installer build checks the file again. The BridgeLink Professional installer uses the same script.
+
+To install without user interaction, run the installer with `/quiet /norestart`. If the MSI is deployed on its own, `vc_redist.x64.exe` and the WebView2 run time must be installed first.
 
 If the resulting file names contain `$(Platform)` and `$(Configuration)`, the output name was changed on the Installer property page (see "Versioning the Installer Package"). Open the .wixproj file in a text editor and restore the line
 

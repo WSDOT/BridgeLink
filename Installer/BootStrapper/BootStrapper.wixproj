@@ -14,11 +14,12 @@
   </PropertyGroup>
   <Import Project="$(ARPDIR)\BridgeLink\Installer\Version.props" />
   <!-- The installer has the same name as the package it contains (see BridgeLinkInstaller.wixproj).
-       vc_redist.x64.exe is the same for all configurations; BuildRelease.bat puts it in bin\x64\Release. -->
+       vc_redist.x64.exe and MicrosoftEdgeWebView2Setup.exe are the same for all configurations; BuildRelease.bat puts them in bin\x64\Release. -->
   <PropertyGroup>
     <OutputName>BridgeLink_$(ArpPackageVersion)_$(Platform)_$(Configuration)</OutputName>
     <BridgeLinkPackage>$(MSBuildProjectDirectory)\..\bin\$(Platform)\$(Configuration)\$(OutputName).msi</BridgeLinkPackage>
     <VCRedist>$(MSBuildProjectDirectory)\bin\x64\Release\vc_redist.x64.exe</VCRedist>
+    <WebView2>$(MSBuildProjectDirectory)\bin\x64\Release\MicrosoftEdgeWebView2Setup.exe</WebView2>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
     <SuppressPdbOutput>True</SuppressPdbOutput>
@@ -33,7 +34,7 @@
     <DefineConstants>_TXDOT;</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
-    <DefineConstants>$(DefineConstants);$(ArpVersionDefines);BridgeLinkPackage=$(BridgeLinkPackage);VCRedist=$(VCRedist)</DefineConstants>
+    <DefineConstants>$(DefineConstants);$(ArpVersionDefines);BridgeLinkPackage=$(BridgeLinkPackage);VCRedist=$(VCRedist);WebView2=$(WebView2)</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Bundle.wxs" />
@@ -47,11 +48,19 @@
       <HintPath>$(WixExtDir)\WixBalExtension.dll</HintPath>
       <Name>WixBalExtension</Name>
     </WixExtension>
+    <WixExtension Include="WixUtilExtension">
+      <HintPath>$(WixExtDir)\WixUtilExtension.dll</HintPath>
+      <Name>WixUtilExtension</Name>
+    </WixExtension>
   </ItemGroup>
   <Import Project="$(WixTargetsPath)" />
   <!-- Stops the build when vc_redist.x64.exe, which BuildRelease.bat gets, isn't the correct one, or there is no package -->
   <Target Name="CheckVCRedist" BeforeTargets="PreBuildEvent;Compile" DependsOnTargets="CheckArpVersion">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(ARPDIR)\BridgeLink\GetVCRedist.ps1&quot; -Path &quot;\ARP_RELEASE\*\$(ArpVersion)\bin&quot; -Destination &quot;$(VCRedist)&quot; -VerifyOnly" />
+  </Target>
+  <!-- Stops the build when MicrosoftEdgeWebView2Setup.exe, which BuildRelease.bat gets, isn't the correct one -->
+  <Target Name="CheckWebView2" BeforeTargets="PreBuildEvent;Compile">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(ARPDIR)\BridgeLink\GetWebView2.ps1&quot; -Destination &quot;$(WebView2)&quot; -VerifyOnly" />
   </Target>
   <Target Name="CheckBundleFiles" BeforeTargets="PreBuildEvent;Compile">
     <Error Condition="!Exists('$(BridgeLinkPackage)')" Text="$(BridgeLinkPackage) not found: build BridgeLinkInstaller first" />

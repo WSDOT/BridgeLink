@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi" xmlns:bal="http://schemas.microsoft.com/wix/BalExtension" xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
 
    <!-- Include project wide variables -->
    <?include Variables.wxi?>
@@ -19,6 +19,23 @@
             LogoFile="BootstrapperLogo.png"
             />
       </BootstrapperApplicationRef>
+      <!-- Is the WebView2 run time installed? Microsoft's way to check: the version ("pv") is in the registry, for all users
+           (32-bit view, which is WOW6432Node on 64-bit Windows) or for this user, and isn't empty or 0.0.0.0 -->
+      <util:RegistrySearch
+         Id="WebView2MachineSearch"
+         Root="HKLM"
+         Key="SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+         Value="pv"
+         Variable="WebView2MachineVersion"
+         Win64="no"
+         />
+      <util:RegistrySearch
+         Id="WebView2UserSearch"
+         Root="HKCU"
+         Key="Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+         Value="pv"
+         Variable="WebView2UserVersion"
+         />
       <Chain DisableRollback="no">
          <!-- The VC++ run time of the toolset BridgeLink is built with, or newer. BuildRelease.bat downloads it and the build
               checks it (GetVCRedist.ps1, which gets the toolset from BridgeLink.vcxproj).
@@ -35,6 +52,21 @@
             <ExitCode Value="1638" Behavior="success" />
             <ExitCode Value="3010" Behavior="scheduleReboot" />
          </ExePackage>
+         <!-- The WebView2 run time, which the report browser of WBFL::ReportManager (EAF) uses. Most computers have it (it comes
+              with Windows 11), so it is installed only when it isn't there. This is Microsoft's small bootstrapper, which downloads
+              the run time: BuildRelease.bat gets it and the build checks it (GetWebView2.ps1). It needs an internet connection
+              when it runs, so BridgeLink is still installed if it fails (Vital="no"): reports can then be shown with the IE
+              browser until the run time is installed. Shared by other programs, so it stays when BridgeLink is removed. -->
+         <ExePackage
+            Id="WebView2"
+            SourceFile="$(var.WebView2)"
+            Compressed="yes"
+            PerMachine="yes"
+            Permanent="yes"
+            Vital="no"
+            InstallCommand="/silent /install"
+            DetectCondition="(WebView2MachineVersion AND WebView2MachineVersion &lt;&gt; &quot;0.0.0.0&quot;) OR (WebView2UserVersion AND WebView2UserVersion &lt;&gt; &quot;0.0.0.0&quot;)"
+            />
          <!-- The package's own user interface is where optional features (e.g. the Experimental Features) are selected -->
          <MsiPackage
             Id="BridgeLink"

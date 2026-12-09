@@ -85,3 +85,13 @@ if errorlevel 1 (
    echo *** The VC++ run time could not be updated; see the error above. Don't build the installer. ***
    exit /B 1
 )
+
+REM - Step 6. Get the WebView2 run time bootstrapper, which the bootstrapper installs when a computer doesn't have the run time:
+REM -         downloads it from Microsoft (or keeps the copy from an earlier release when the download fails) and checks that it
+REM -         is signed by Microsoft
+
+powershell -NoProfile -ExecutionPolicy Bypass -File %ARPDIR%\BridgeLink\GetWebView2.ps1 -Destination %ARPDIR%\BridgeLink\Installer\BootStrapper\bin\x64\Release\MicrosoftEdgeWebView2Setup.exe
+if errorlevel 1 (
+   echo *** The WebView2 run time could not be updated; see the error above. Don't build the installer. ***
+   exit /B 1
+)
