@@ -62,7 +62,7 @@ Build Solution only compiles the source files that Visual Studio finds to be out
 
 **Preparing the installer build environment**
 
-Before the installer can be built, the build environment must be prepared. This is made easy through script files. `BuildRelease.bat` builds and publishes the complete BridgeLink end user documentation set (`PublishDocumentation.bat`), copies all the files for the release into predefined locations for the BridgeLinkInstaller project (each repository's `UpdateBinFiles.bat` stages its files in its `bin` folder, and `BuildRelease.bat` copies them to `\ARP_RELEASE\<application>\<x.y.z.b>\bin`), and checks the version numbers of the binaries there. The batch script does not publish PGSuper or PGSplice configurations (`PGSuper\Configurations\PublishConfigurations.bat`).
+Before the installer can be built, the build environment must be prepared. This is made easy through script files. `BuildRelease.bat` builds and publishes the complete BridgeLink end user documentation set (`PublishDocumentation.bat`), copies all the files for the release into predefined locations for the BridgeLinkInstaller project (each repository's `UpdateBinFiles.bat` stages its files in its `bin` folder, and `BuildRelease.bat` copies them to `\ARP_RELEASE\<application>\<x.y.z.b>\bin`), checks the version numbers of the binaries there, gets the Visual C++ and WebView2 run times, and then builds the installers (see Building the installer). It doesn't copy the installers to `\ARP_INSTALLERS` or tag the repositories, so it can be used for test installers. The batch script does not publish PGSuper or PGSplice configurations (`PGSuper\Configurations\PublishConfigurations.bat`).
 
 * Using a command prompt or PowerShell (as administrator), navigate to `\ARP\BridgeLink` and run `BuildRelease.bat`
 
@@ -74,7 +74,7 @@ When a release adds a run-time file (a DLL, a manifest, a data file), add it to 
 
 After the installer build environment is prepared, the BridgeLinkInstaller solution is used to build the installers. For each of WSDOT and TxDOT, it builds the BridgeLink package (MSI) and then the installer (EXE, the BootStrapper project), which contains the package, the Visual C++ run time and the WebView2 run time bootstrapper. The TxDOT package differs from the WSDOT package in that it has defaults set for the TxDOT engineering environment.
 
-In Visual Studio, select Build > Batch Build, select the Release and TxDOT x64 Solution Configurations and build. The resulting installers (EXE) are located in:
+`BuildRelease.bat` builds the installers as its last step with `BuildInstallers.bat`, which rebuilds the solution for the Release and TxDOT x64 configurations with MSBuild (from the newest Visual Studio). Run `BuildInstallers.bat` on its own to build the installers again from the files already in the release file tree, for example after a change to the installer project. In Visual Studio, Build > Batch Build with the Release and TxDOT x64 Solution Configurations does the same. The resulting installers (EXE) are located in:
 
 * WSDOT - `\ARP\BridgeLink\Installer\BootStrapper\bin\x64\Release`
 * TxDOT - `\ARP\BridgeLink\Installer\BootStrapper\bin\x64\TxDOT`

@@ -95,3 +95,11 @@ if errorlevel 1 (
    echo *** The WebView2 run time could not be updated; see the error above. Don't build the installer. ***
    exit /B 1
 )
+
+
+
+REM - Step 7. Build the installers (EXE) for WSDOT and TxDOT (BuildInstallers.bat). The repositories aren't tagged: run Tag.bat
+REM -         for a release (see Release Procedures.md)
+
+call %ARPDIR%\BridgeLink\BuildInstallers.bat
+if errorlevel 1 exit /B 1
