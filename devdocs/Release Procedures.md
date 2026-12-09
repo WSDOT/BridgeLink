@@ -32,7 +32,7 @@ The compile stops (a `static_assert` in the header) when the string doesn't matc
 
 * **C++ code:** `_WBFL_VERSION` (major.minor.hotfix as one number, e.g. 1000 for 10.0.0) is computed from the numbers.
 * **Version resources:** each project's `VS_VERSION_INFO` is in its `res\<name>.rc2` file and uses the macros (`FILEVERSION WBFL_VERSION_MAJOR,...` and `VALUE "FileVersion", WBFL_VERSION_STRING`). The resource editor doesn't open `.rc2` files, so it can't replace the macros with numbers. Edit a version resource in its `.rc2` file, in a text editor. A new project gets its version resource the same way (see `WBFL\FEA2D\FEA2D.rc` for a project with only a version resource).
-* **Scripts:** `BuildRelease.bat`, `PublishDocumentation.bat`, `Tag.bat`, `PGSuper\Configurations\PublishConfigurations.bat`, and each documentation set's `BuildDocumentation.bat` call `\ARP\BridgeLink\GetVersion.bat`, which reads `WBFL_VERSION_STRING` and sets `ARP_VERSION` (x.y.z.b), `ARP_RELEASE_VERSION` (x.y.z), and `ARP_DOCUMENTATION_VERSION` (x.y).
+* **Scripts:** `BuildRelease.bat`, `PublishDocumentation.bat`, `Tag.bat`, `PGSuper\Configurations\PublishConfigurations.bat`, and each documentation set's `BuildDocumentation.bat` call `\ARP\BridgeLink\GetVersion.bat`, which reads `WBFL_VERSION_STRING` and sets `ARP_VERSION` (x.y.z.b), `ARP_RELEASE_VERSION` (x.y.z), and `ARP_DOCUMENTATION_VERSION` (x.y). It also sets `ARP_RELEASE_KIND` (`beta` or `release`) from `_BETA_VERSION` in `BridgeLinkVersion.h`, by the same rule as `Installer\Version.props`.
 * **Installer:** `Installer\BridgeLinkInstaller.wixproj` imports `Installer\Version.props`, which reads the header and `_BETA_VERSION` (see Beta/Production Releases) and defines the versions for the package name, the MSI product version (x.y.z), the release file tree folders (x.y.z.b), and the documentation folders (x.y). The installer's fragment scripts (`Installer\Scripts\Build*Fragments.js`) read the header too. Other installers built on BridgeLink can import `Version.props` the same way (its header lists what it defines).
 * **Documentation:** each Doxygen configuration has `PROJECT_NUMBER = $(ARP_DOCUMENTATION_VERSION)` (Doxygen reads it from the environment, which `BuildDocumentation.bat` sets), and the links in `Documentation\src\index.md` to the other documentation sets have the placeholder `$(ARP_DOCUMENTATION_VERSION)`, which `Documentation\VersionFilter.ps1` replaces (a Doxygen input filter). Run `BuildDocumentation.bat` to build a documentation set; Doxygen run on its own leaves the version out.
 
@@ -105,9 +105,9 @@ Test the installer packages before deploying them. A good way to test them is to
 
 **Tag and commit**
 
-The various repositories need to be tagged at the point of release. `Tag.bat` commits, tags (`version_x.y.z.b`, from `WBFLVersion.h`), and pushes every repository; it needs no changes.
+The various repositories need to be tagged at the point of release. `Tag.bat` commits, tags, and pushes every repository in the release; it needs no changes. The tag is `beta_x.y.z.b` for a beta release and `release_x.y.z.b` for a production release: the version comes from `WBFLVersion.h` and the kind from `_BETA_VERSION` in `BridgeLinkVersion.h` (see Beta/Production Releases), the same as the installer name. Releases before 10.0.0 were tagged `version_x.y.z.b`.
 
-Run the `Tag.bat` file to tag and commit the release.
+Run `Tag.bat` right after building the installers, with every repository on the branch they were built from: the tag goes on each repository's current commit. It first checks every repository and changes nothing if one fails: each must be on the same branch, track a branch on origin and not be behind it, and not have the tag yet, locally or on origin. It lists any changes to tracked files (for example new version numbers), which it commits before tagging, and asks before it changes anything. It then commits and tags every repository, and pushes each branch and only the new tag (not other local tags). It stops at the first failure and says how to finish.
 
 **Release Notes**
 
