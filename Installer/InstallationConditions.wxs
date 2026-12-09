@@ -36,5 +36,23 @@
       <![CDATA[Installed OR (VersionNT >= 600)]]>
     </Condition>
     <?endif?>
+
+    <!-- The Visual C++ run time, which the installer (EXE) installs before this package (BootStrapper\Bundle.wxs). This
+         stops the package when it is run on its own on a computer without the run time, instead of installing a program
+         that can't start ("mfc140u.dll was not found"). It checks only that a version 14 run time is installed (the
+         redistributable sets Installed = 1); the installer installs one that is new enough. "Installed OR" lets an
+         installed copy be repaired or removed. -->
+    <?if $(var.Platform) = "x64"?>
+    <Property Id="VCRUNTIMEINSTALLED">
+      <RegistrySearch Id="VCRuntimeInstalled" Root="HKLM" Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Name="Installed" Type="raw" Win64="yes" />
+    </Property>
+    <?else?>
+    <Property Id="VCRUNTIMEINSTALLED">
+      <RegistrySearch Id="VCRuntimeInstalled" Root="HKLM" Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x86" Name="Installed" Type="raw" Win64="no" />
+    </Property>
+    <?endif?>
+    <Condition Message="[ProductName] needs the Microsoft Visual C++ Redistributable, which isn't installed. Install [ProductName] with its setup program (.exe), which installs the redistributable too, or install the Microsoft Visual C++ Redistributable first.">
+      <![CDATA[Installed OR VCRUNTIMEINSTALLED = "#1"]]>
+    </Condition>
   </Fragment>
 </Wix>
