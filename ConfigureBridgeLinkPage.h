@@ -38,7 +38,6 @@ public:
    CString m_strEngineer;
    CString m_strCompany;
    CString m_strBrowser;
-   CMFCLinkCtrl   m_WebView2HyperLink;
    BOOL m_bAutoSave;
    int m_AutoSaveInterval;
 
