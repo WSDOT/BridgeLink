@@ -1,4 +1,4 @@
-Support
+Support {#support}
 =======
 There are a variety of support options for BridgeLink and its applications.
 
@@ -16,6 +16,16 @@ WSDOT will support others on a case by case basis when doing so is mutually bene
 > You are not experienced with the engineering principles or design requirements being employed by the software and need support understanding the bridge design specifications, bridge design manuals, inputs to the software and analysis results. This is not mutually beneficial and WSDOT will not provide support.
 
 You will be referred to the support options described below when WSDOT cannot provide support.
+
+## Log Files and Reporting a Problem
+BridgeLink writes a log file every time it runs. The log records what the program did and the details of any errors. When you report a problem, the log helps whoever is helping you find out what went wrong.
+
+* **Where the logs are:** in the `Logs` folder in BridgeLink's application data folder, `%APPDATA%\BridgeLink\Logs`. Select *Help > Open Log Folder* to open it. Each run has its own log, named with the date, the time and a process number, for example `BridgeLink_20261216_093000_1234.log`, so two copies of BridgeLink running at once never share a log. The 10 most recent logs are kept; older ones are deleted when BridgeLink starts.
+* **Command line runs** (see @ref command_line_options) write their logs to `Logs\CommandLine` instead, and the 1,000 most recent are kept, so batch runs never push out the logs of your interactive sessions.
+* **How much detail:** select *Help > Logs* and choose *Minimal* (the normal setting) or *Verbose*. The choice lasts until BridgeLink closes. To log verbosely from the start, run BridgeLink with the /v option.
+* **Diagnostic files:** when an internal error occurs, the error message gives the full path of the log and, when one was saved, of a *diagnostic file* (`.dmp`) in the same folder. A diagnostic file records the state of the program at the moment of the error. The three most recent are kept. Nothing is sent anywhere automatically.
+
+When you report a problem, please include your project file, the log file, and the diagnostic file if there is one.
 
 ## Peer-to-Peer Support
 [BridgeSight Inc.](http://www.bridgesight.com) is generously hosting peer-to-peer support forums at [PGSuper.com](http://www.pgsuper.com). There is no cost to use these forums, though a user account is required. Questions are posted to these public forums and users of the software provide answers. Engineers from WSDOT and BridgeSight monitor these forums and occasionally answer general questions.

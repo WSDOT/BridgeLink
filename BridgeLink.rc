@@ -188,6 +188,7 @@ BEGIN
         END
         MENUITEM SEPARATOR
         MENUITEM "Logs",                        EAFID_LOGGING
+        MENUITEM "Open Log Folder",             EAFID_OPEN_LOG_FOLDER
         MENUITEM "&Tip of the Day...",          EAFID_TIPOFTHEDAY
         MENUITEM "&Legal Notices...",           EAFID_APP_LEGAL
         MENUITEM "&About BridgeLink...",        ID_APP_ABOUT
