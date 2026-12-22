@@ -175,6 +175,11 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BridgeLinkManifestBuilder",
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PGSuperUnitTests", "..\PGSuper\PGSuperUnitTests\PGSuperUnitTests.vcxproj", "{452B14EF-933C-4731-A958-84569E2C230C}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XBeamRateUnitTests", "..\XBeamRate\XBeamRateUnitTests\XBeamRateUnitTests.vcxproj", "{AF307633-AEA3-4FFD-B52C-94515D0B236A}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9DB7EC3C-6378-4AF0-8182-A3BCABEB9EF6} = {9DB7EC3C-6378-4AF0-8182-A3BCABEB9EF6}
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -185,6 +190,10 @@ Global
 		{452B14EF-933C-4731-A958-84569E2C230C}.Debug|x64.Build.0 = Debug|x64
 		{452B14EF-933C-4731-A958-84569E2C230C}.Release|x64.ActiveCfg = Release|x64
 		{452B14EF-933C-4731-A958-84569E2C230C}.Release|x64.Build.0 = Release|x64
+		{AF307633-AEA3-4FFD-B52C-94515D0B236A}.Debug|x64.ActiveCfg = Debug|x64
+		{AF307633-AEA3-4FFD-B52C-94515D0B236A}.Debug|x64.Build.0 = Debug|x64
+		{AF307633-AEA3-4FFD-B52C-94515D0B236A}.Release|x64.ActiveCfg = Release|x64
+		{AF307633-AEA3-4FFD-B52C-94515D0B236A}.Release|x64.Build.0 = Release|x64
 		{64DB12F5-FF88-497F-9150-AEDC5C924D6A}.Debug|x64.ActiveCfg = Debug|x64
 		{64DB12F5-FF88-497F-9150-AEDC5C924D6A}.Debug|x64.Build.0 = Debug|x64
 		{64DB12F5-FF88-497F-9150-AEDC5C924D6A}.Release|x64.ActiveCfg = Release|x64
